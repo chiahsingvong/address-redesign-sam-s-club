@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>山姆 APP · 地址改版设计方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== TOKENS ===== */
+:root {
+  --blue-900: #0a3d91;
+  --blue-700: #1558b0;
+  --blue-600: #1a6dd4;
+  --blue-500: #2b7de9;
+  --blue-400: #5a9df4;
+  --blue-100: #dbeafe;
+  --blue-50:  #eff6ff;
+  --gray-900: #111827;
+  --gray-700: #374151;
+  --gray-500: #6b7280;
+  --gray-300: #d1d5db;
+  --gray-100: #f3f4f6;
+  --green-600: #16a34a;
+  --green-100: #dcfce7;
+  --orange-500: #f59e0b;
+  --orange-100: #fef3c7;
+  --red-500: #ef4444;
+  --red-100: #fee2e2;
+  --white: #ffffff;
+  --font-d: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, sans-serif;
+  --font-b: 'Noto Sans SC', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font-b);
+  background: var(--white);
+  color: var(--gray-900);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== SLIDE CONTAINER ===== */
+.deck { position: relative; width: 100vw; height: 100vh; }
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  padding: 60px 80px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  transform: translateX(40px);
+  background: var(--white);
+}
+.slide.active {
+  opacity: 1; pointer-events: auto; transform: translateX(0);
+}
+.slide.prev {
+  opacity: 0; transform: translateX(-40px);
+}
+
+/* ===== SLIDE INNER ===== */
+.slide-inner {
+  width: 100%; max-width: 1100px;
+}
+
+/* ===== TYPOGRAPHY ===== */
+.slide-kicker {
+  font-family: var(--font-d);
+  font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--blue-500);
+  margin-bottom: 12px;
+}
+.slide-title {
+  font-family: var(--font-d);
+  font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+  font-weight: 800; letter-spacing: -0.03em;
+  line-height: 1.2; color: var(--gray-900);
+  margin-bottom: 20px;
+}
+.slide-subtitle {
+  font-size: 1rem; color: var(--gray-500);
+  line-height: 1.7; max-width: 700px;
+  margin-bottom: 40px;
+}
+
+/* ===== COVER SLIDE ===== */
+.slide-cover {
+  background: linear-gradient(160deg, var(--blue-900) 0%, var(--blue-600) 60%, var(--blue-400) 100%);
+  color: var(--white);
+  text-align: center;
+}
+.slide-cover .slide-kicker { color: rgba(255,255,255,0.6); }
+.slide-cover .slide-title { color: var(--white); font-size: clamp(2rem, 4.5vw, 3.4rem); margin-bottom: 24px; }
+.slide-cover .slide-subtitle { color: rgba(255,255,255,0.7); margin: 0 auto 40px; font-size: 1.1rem; }
+.cover-logo { width: 100px; margin-bottom: 32px; }
+.cover-meta {
+  font-size: 0.82rem; color: rgba(255,255,255,0.45);
+  margin-top: 8px;
+}
+
+/* ===== PAIN POINT CARDS ===== */
+.pain-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; width: 100%;
+}
+.pain-card {
+  background: var(--gray-100); border-radius: 14px;
+  padding: 28px 24px; position: relative; overflow: hidden;
+  border: 1px solid var(--gray-300);
+}
+.pain-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--red-500);
+}
+.pain-icon {
+  font-size: 1.8rem; margin-bottom: 12px; display: block;
+}
+.pain-card h3 {
+  font-family: var(--font-d); font-size: 0.95rem; font-weight: 700;
+  color: var(--gray-900); margin-bottom: 8px;
+}
+.pain-card p {
+  font-size: 0.82rem; color: var(--gray-500); line-height: 1.65;
+}
+
+/* ===== TYPE CARDS ===== */
+.type-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 16px; width: 100%;
+}
+.type-card {
+  background: var(--white); border: 1px solid var(--gray-300);
+  border-radius: 12px; padding: 24px 20px; text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.type-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+.type-card .icon-wrap {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px; font-size: 1.4rem;
+}
+.type-card h3 {
+  font-family: var(--font-d); font-size: 0.92rem; font-weight: 700;
+  margin-bottom: 10px; color: var(--gray-900);
+}
+.type-card .meta {
+  font-size: 0.76rem; color: var(--gray-500); line-height: 1.7;
+}
+.type-badge {
+  display: inline-block; padding: 2px 10px; border-radius: 100px;
+  font-size: 0.68rem; font-weight: 600; margin-top: 10px;
+}
+.badge-yes { background: var(--green-100); color: var(--green-600); }
+.badge-no  { background: var(--red-100);   color: var(--red-500); }
+
+/* ===== PRINCIPLE LIST ===== */
+.principle-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 16px; width: 100%;
+}
+.p-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  background: var(--blue-50); border: 1px solid var(--blue-100);
+  border-radius: 12px; padding: 20px;
+}
+.p-num {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--blue-600); color: var(--white);
+  font-family: var(--font-d); font-size: 0.8rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.p-item h4 { font-size: 0.86rem; font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+.p-item p  { font-size: 0.78rem; color: var(--gray-500); line-height: 1.6; }
+
+/* ===== PRIORITY FLOW ===== */
+.flow-wrap {
+  display: flex; align-items: center; gap: 12px;
+  justify-content: center; margin: 40px 0 20px;
+}
+.flow-chip {
+  padding: 14px 28px; border-radius: 12px;
+  font-family: var(--font-d); font-size: 1rem; font-weight: 700;
+  background: var(--blue-100); color: var(--blue-700);
+  border: 2px solid var(--blue-400);
+}
+.flow-chip.dim {
+  background: var(--gray-100); color: var(--gray-500);
+  border-color: var(--gray-300); opacity: 0.6;
+}
+.flow-arrow { font-size: 1.4rem; color: var(--gray-300); }
+.flow-note { font-size: 0.82rem; color: var(--gray-500); text-align: center; }
+
+/* ===== MATRIX TABLE ===== */
+.matrix-table {
+  width: 100%; border-collapse: separate; border-spacing: 0;
+  font-size: 0.78rem; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--gray-300);
+}
+.matrix-table th {
+  background: var(--blue-600); color: var(--white);
+  padding: 12px 14px; font-weight: 600; font-size: 0.72rem;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  text-align: center;
+}
+.matrix-table td {
+  padding: 10px 14px; border-bottom: 1px solid var(--gray-100);
+  vertical-align: top; color: var(--gray-700); line-height: 1.6;
+}
+.matrix-table tbody tr:last-child td { border-bottom: none; }
+.matrix-table tbody tr:hover { background: var(--blue-50); }
+.matrix-table .num {
+  text-align: center; font-family: var(--font-d);
+  font-weight: 800; font-size: 0.9rem; color: var(--blue-600);
+}
+.matrix-table .cond { text-align: center; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 0.68rem; font-weight: 600; }
+.tag-g { background: var(--green-100); color: var(--green-600); }
+.tag-r { background: var(--red-100); color: var(--red-500); }
+.tag-o { background: var(--orange-100); color: var(--orange-500); }
+.prompt { color: var(--orange-500); font-size: 0.74rem; }
+.action { color: var(--blue-500); font-size: 0.74rem; }
+
+/* ===== CATEGORY CARDS ===== */
+.cat-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; width: 100%;
+}
+.cat-card {
+  border-radius: 14px; padding: 28px 24px;
+  border: 1px solid var(--gray-300); position: relative;
+  overflow: hidden;
+}
+.cat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+}
+.cat-a { background: var(--green-100); }
+.cat-a::before { background: var(--green-600); }
+.cat-b { background: var(--orange-100); }
+.cat-b::before { background: var(--orange-500); }
+.cat-c { background: var(--red-100); }
+.cat-c::before { background: var(--red-500); }
+.cat-card h3 {
+  font-family: var(--font-d); font-size: 1rem; font-weight: 700;
+  color: var(--gray-900); margin-bottom: 10px;
+}
+.cat-card p { font-size: 0.82rem; color: var(--gray-700); line-height: 1.65; margin-bottom: 6px; }
+.cat-pills { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.cat-pill {
+  font-family: var(--font-d); font-size: 0.72rem; font-weight: 700;
+  padding: 3px 12px; border-radius: 100px;
+  background: rgba(0,0,0,0.06); color: var(--gray-700);
+}
+
+/* ===== INTERCEPT SLIDE ===== */
+.intercept-layers {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%;
+}
+.layer-card {
+  background: var(--white); border: 1px solid var(--gray-300);
+  border-radius: 14px; padding: 28px; position: relative; overflow: hidden;
+}
+.layer-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: var(--blue-600);
+}
+.layer-label {
+  font-family: var(--font-d); font-size: 0.68rem; font-weight: 700;
+  padding: 3px 12px; border-radius: 100px;
+  background: var(--blue-100); color: var(--blue-600);
+  display: inline-block; margin-bottom: 14px;
+  letter-spacing: 0.04em;
+}
+.layer-card h3 {
+  font-family: var(--font-d); font-size: 0.95rem; font-weight: 700;
+  color: var(--gray-900); margin-bottom: 10px;
+}
+.layer-card p { font-size: 0.82rem; color: var(--gray-500); line-height: 1.7; }
+.layer-card ul {
+  list-style: none; padding: 0; margin-top: 12px;
+}
+.layer-card li {
+  font-size: 0.78rem; color: var(--gray-700); padding: 6px 0;
+  border-bottom: 1px solid var(--gray-100); line-height: 1.6;
+}
+.layer-card li:last-child { border-bottom: none; }
+
+/* ===== SUMMARY SLIDE ===== */
+.slide-summary {
+  background: linear-gradient(160deg, var(--blue-900) 0%, var(--blue-600) 60%, var(--blue-400) 100%);
+  color: var(--white); text-align: center;
+}
+.slide-summary .slide-kicker { color: rgba(255,255,255,0.5); }
+.slide-summary .slide-title { color: var(--white); }
+.summary-points {
+  display: flex; gap: 20px; justify-content: center;
+  margin-top: 10px; flex-wrap: wrap;
+}
+.summary-chip {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 12px; padding: 16px 24px;
+  font-size: 0.86rem; color: rgba(255,255,255,0.9);
+  backdrop-filter: blur(8px); max-width: 260px;
+  text-align: left; line-height: 1.6;
+}
+.summary-chip strong { color: var(--white); display: block; margin-bottom: 4px; font-size: 0.9rem; }
+
+/* ===== CONTROLS ===== */
+.controls {
+  position: fixed; bottom: 28px; right: 40px;
+  display: flex; gap: 8px; z-index: 200;
+}
+.controls button {
+  width: 44px; height: 44px; border-radius: 12px;
+  border: 1px solid var(--gray-300); background: var(--white);
+  cursor: pointer; font-size: 1.1rem; color: var(--gray-700);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.controls button:hover { background: var(--blue-50); color: var(--blue-600); border-color: var(--blue-400); }
+.controls button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ===== PROGRESS ===== */
+.progress {
+  position: fixed; bottom: 0; left: 0; right: 0; height: 3px;
+  background: var(--gray-100); z-index: 200;
+}
+.progress-bar {
+  height: 100%; background: var(--blue-500);
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ===== PAGE INDICATOR ===== */
+.page-indicator {
+  position: fixed; bottom: 36px; left: 40px;
+  font-family: var(--font-d); font-size: 0.78rem;
+  color: var(--gray-500); z-index: 200;
+}
+.page-indicator .current { font-weight: 800; color: var(--blue-600); font-size: 1.1rem; }
+
+/* ===== BACK LINK ===== */
+.back-link {
+  position: fixed; top: 24px; left: 32px; z-index: 200;
+  font-size: 0.78rem; color: var(--gray-500);
+  text-decoration: none; display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.85); backdrop-filter: blur(8px);
+  padding: 6px 14px; border-radius: 8px; border: 1px solid var(--gray-300);
+  transition: all 0.15s;
+}
+.back-link:hover { color: var(--blue-600); border-color: var(--blue-400); }
+</style>
+</head>
+<body>
+
+<a class="back-link" href="address_design_overview.html">← 返回设计全览</a>
+
+<div class="deck" id="deck">
+
+<!-- ==================== SLIDE 1: COVER ==================== -->
+<div class="slide slide-cover active" data-idx="0">
+  <div class="slide-inner" style="text-align:center">
+    <img class="cover-logo" src="Sams_Club.svg.png" alt="Sam's Club">
+    <p class="slide-kicker">Sam's Club · UED Review</p>
+    <h1 class="slide-title">地址改版<br>设计方案</h1>
+    <p class="slide-subtitle">理清四种地址的展示规则，让用户在每个页面看到的地址都是可预期的</p>
+    <p class="cover-meta">2026 Q1 · 交互设计</p>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 2: PAIN POINTS ==================== -->
+<div class="slide" data-idx="1">
+  <div class="slide-inner">
+    <p class="slide-kicker">01 · 现状痛点</p>
+    <h2 class="slide-title">为什么要改版？</h2>
+    <p class="slide-subtitle">当前地址系统存在多处体验断层，影响用户下单效率与履约准确性。</p>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <span class="pain-icon">🔀</span>
+        <h3>地址来源混乱</h3>
+        <p>定位、搜索、收货、缺省四种地址在不同页面的展示逻辑不一致，用户无法感知"当前用的是哪个地址"。</p>
+      </div>
+      <div class="pain-card">
+        <span class="pain-icon">🚫</span>
+        <h3>结算才发现无法配送</h3>
+        <p>用户浏览 → 选品 → 加购 → 结算，直到最后一步才发现地址不可配送，全流程前功尽弃。</p>
+      </div>
+      <div class="pain-card">
+        <span class="pain-icon">🫥</span>
+        <h3>缺省地址暗中兜底</h3>
+        <p>当用户无地址时，后端用"福田山姆店"兜底，前端一度展示此地址，造成严重误导。</p>
+      </div>
+      <div class="pain-card">
+        <span class="pain-icon">🔄</span>
+        <h3>地址隐式跳转</h3>
+        <p>页面间切换时地址无声切回默认，用户选了 A 地址，到下一页变成 B 地址，信任感受损。</p>
+      </div>
+      <div class="pain-card">
+        <span class="pain-icon">📍</span>
+        <h3>定位与收货地址重复</h3>
+        <p>定位在收货地址附近（＜1km）时仍展示定位地址，导致用户困惑"我不是已经添加了吗？"。</p>
+      </div>
+      <div class="pain-card">
+        <span class="pain-icon">🛒</span>
+        <h3>购物车无前置引导</h3>
+        <p>购物车内缺少地址状态提示，用户在不可履约状态下持续加购，直到结算才被拦截。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 3: ADDRESS TYPES ==================== -->
+<div class="slide" data-idx="2">
+  <div class="slide-inner">
+    <p class="slide-kicker">02 · 地址类型</p>
+    <h2 class="slide-title">四种地址，一套规则</h2>
+    <p class="slide-subtitle">明确每种地址的角色、来源和能力边界，是改版的基础。</p>
+    <div class="type-grid">
+      <div class="type-card">
+        <div class="icon-wrap" style="background:var(--green-100)">🏠</div>
+        <h3>收货地址</h3>
+        <div class="meta">用户手动添加<br>永久保存</div>
+        <span class="type-badge badge-yes">✅ 唯一可履约</span>
+      </div>
+      <div class="type-card">
+        <div class="icon-wrap" style="background:var(--blue-100)">🔍</div>
+        <h3>搜索地址</h3>
+        <div class="meta">首页搜索选择<br>会话级，杀掉 APP 后清空</div>
+        <span class="type-badge badge-no">❌ 不可履约</span>
+      </div>
+      <div class="type-card">
+        <div class="icon-wrap" style="background:var(--orange-100)">📡</div>
+        <h3>定位地址</h3>
+        <div class="meta">LBS 自动获取<br>实时，杀掉 APP 后清空</div>
+        <span class="type-badge badge-no">❌ 不可履约</span>
+      </div>
+      <div class="type-card">
+        <div class="icon-wrap" style="background:var(--gray-100)">🏭</div>
+        <h3>缺省地址</h3>
+        <div class="meta">系统默认（福田山姆店）<br>前端不展示</div>
+        <span class="type-badge badge-no">❌ 不可履约</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 4: PRINCIPLES ==================== -->
+<div class="slide" data-idx="3">
+  <div class="slide-inner">
+    <p class="slide-kicker">03 · 核心设计原则</p>
+    <h2 class="slide-title">五条设计原则</h2>
+    <p class="slide-subtitle">所有交互决策都基于这几条原则，保证方案逻辑自洽。</p>
+    <div class="principle-grid">
+      <div class="p-item">
+        <span class="p-num">1</span>
+        <div><h4>收货地址 = 唯一可履约</h4><p>定位、搜索、缺省地址仅用于确定仓/库存/时效，不可直接下单。</p></div>
+      </div>
+      <div class="p-item">
+        <span class="p-num">2</span>
+        <div><h4>展示 = 最近有效地址</h4><p>不做隐式跳转，用户在哪选的地址，切页后不会偷偷变回去。</p></div>
+      </div>
+      <div class="p-item">
+        <span class="p-num">3</span>
+        <div><h4>购物车双层引导</h4><p>轻提示（inline 文案+按钮）+ 结算拦截，两道防线确保履约。</p></div>
+      </div>
+      <div class="p-item">
+        <span class="p-num">4</span>
+        <div><h4>缺省地址前端永不展示</h4><p>福田山姆店仅作后端兜底，用户永远不会看到这个地址。</p></div>
+      </div>
+      <div class="p-item">
+        <span class="p-num">5</span>
+        <div><h4>商详页精准引导</h4><p>有收货地址不打扰；有搜索/定位地址引导添加为收货地址；无地址提示新增。</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 5: PRIORITY ==================== -->
+<div class="slide" data-idx="4">
+  <div class="slide-inner" style="text-align:center">
+    <p class="slide-kicker">04 · 展示优先级</p>
+    <h2 class="slide-title">哪个地址优先展示？</h2>
+    <p class="slide-subtitle" style="margin:0 auto 10px">遵循「用户主动选择 > 系统保存 > 实时检测 > 兜底」的优先级。</p>
+    <div class="flow-wrap">
+      <span class="flow-chip">🔍 搜索地址</span>
+      <span class="flow-arrow">›</span>
+      <span class="flow-chip">🏠 收货地址</span>
+      <span class="flow-arrow">›</span>
+      <span class="flow-chip">📡 定位地址</span>
+      <span class="flow-arrow">›</span>
+      <span class="flow-chip dim">🏭 缺省地址</span>
+    </div>
+    <p class="flow-note">* 只要地址库有收货地址，始终选中收货地址。定位偏差大时首页提示「当前定位与你的收货地址较远」。</p>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 6: MATRIX NO SEARCH ==================== -->
+<div class="slide" data-idx="5">
+  <div class="slide-inner">
+    <p class="slide-kicker">05 · 场景矩阵</p>
+    <h2 class="slide-title">无搜索地址 · 4 个场景</h2>
+    <p class="slide-subtitle">只要有收货地址就始终展示收货地址，定位地址仅后台判仓用。</p>
+    <table class="matrix-table">
+      <thead><tr><th>#</th><th>定位</th><th>收货</th><th>首页</th><th>商详</th><th>购物车</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num">1</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-g">✓</span></td>
+          <td><span class="tag tag-g">可履约</span> 收货地址<br><span class="prompt">偏差大时提示「定位较远」</span></td><td>收货地址</td><td>收货地址</td>
+        </tr>
+        <tr>
+          <td class="num">2</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-r">✗</span></td>
+          <td>定位地址 + 提示新增</td><td>定位地址<br><span class="prompt">💬 添加为收货地址</span><br><span class="action">[添加为收货地址]</span></td><td><span class="tag tag-r">不可履约</span><br><span class="prompt">💬 未保存</span><br><span class="action">[保存]</span></td>
+        </tr>
+        <tr>
+          <td class="num">3</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-g">✓</span></td>
+          <td><span class="tag tag-g">可履约</span> 收货地址</td><td>收货地址</td><td>收货地址</td>
+        </tr>
+        <tr>
+          <td class="num">4</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-r">✗</span></td>
+          <td><span class="tag tag-r">无地址</span> 新增</td><td>提示新增</td><td><span class="tag tag-r">不可履约</span><br><span class="action">[添加]</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 7: MATRIX WITH SEARCH ==================== -->
+<div class="slide" data-idx="6">
+  <div class="slide-inner">
+    <p class="slide-kicker">05 · 场景矩阵（续）</p>
+    <h2 class="slide-title">有搜索地址 · 4 个场景</h2>
+    <p class="slide-subtitle">用户主动搜索选址后，搜索地址在本次会话内优先级最高。杀掉 APP 重启后清空，恢复为地址库地址。</p>
+    <table class="matrix-table">
+      <thead><tr><th>#</th><th>定位</th><th>收货</th><th>首页</th><th>商详</th><th>购物车</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num">5</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-g">✓</span></td>
+          <td>搜索地址</td><td>搜索地址</td><td>搜索地址<br><span class="prompt">💬 未保存，无法配送</span><br><span class="action">[保存] [切换]</span></td>
+        </tr>
+        <tr>
+          <td class="num">6</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-r">✗</span></td>
+          <td>搜索地址</td><td>搜索地址<br><span class="prompt">💬 添加为收货地址</span><br><span class="action">[添加为收货地址]</span></td><td><span class="tag tag-r">不可履约</span><br><span class="prompt">💬 未保存</span><br><span class="action">[保存]</span></td>
+        </tr>
+        <tr>
+          <td class="num">7</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-g">✓</span></td>
+          <td>搜索地址</td><td>搜索地址</td><td>搜索地址<br><span class="prompt">💬 未保存，无法配送</span><br><span class="action">[保存] [切换]</span></td>
+        </tr>
+        <tr>
+          <td class="num">8</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-r">✗</span></td>
+          <td>搜索地址</td><td>搜索地址<br><span class="prompt">💬 添加为收货地址</span><br><span class="action">[添加为收货地址]</span></td><td><span class="tag tag-r">不可履约</span><br><span class="prompt">💬 未保存</span><br><span class="action">[保存]</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 8: CLASSIFICATION ==================== -->
+<div class="slide" data-idx="7">
+  <div class="slide-inner">
+    <p class="slide-kicker">06 · 场景归类</p>
+    <h2 class="slide-title">9 个场景归为 3 类</h2>
+    <p class="slide-subtitle">按「有没有收货地址」和「当前展示的是不是收货地址」分类，处理起来就简单了。</p>
+    <div class="cat-grid">
+      <div class="cat-card cat-a">
+        <h3>A · 正常履约</h3>
+        <p><strong>核心状态</strong>　展示的就是收货地址</p>
+        <p><strong>购物车行为</strong>　无额外提示，直接结算</p>
+        <div class="cat-pills"><span class="cat-pill">#1</span><span class="cat-pill">#3</span></div>
+      </div>
+      <div class="cat-card cat-b">
+        <h3>B · 有地址未激活</h3>
+        <p><strong>核心状态</strong>　展示搜索地址，但有收货地址</p>
+        <p><strong>购物车行为</strong>　提示保存或切换；结算时拦截</p>
+        <div class="cat-pills"><span class="cat-pill">#5</span><span class="cat-pill">#7</span></div>
+      </div>
+      <div class="cat-card cat-c">
+        <h3>C · 无收货地址</h3>
+        <p><strong>核心状态</strong>　用户没有收货地址</p>
+        <p><strong>购物车行为</strong>　提示保存；结算时拦截</p>
+        <div class="cat-pills"><span class="cat-pill">#2</span><span class="cat-pill">#4</span><span class="cat-pill">#6</span><span class="cat-pill">#8</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 9: INTERCEPT ==================== -->
+<div class="slide" data-idx="8">
+  <div class="slide-inner">
+    <p class="slide-kicker">07 · 购物车拦截</p>
+    <h2 class="slide-title">购物车怎么提醒用户？</h2>
+    <p class="slide-subtitle">两层提示：进购物车时先轻轻提醒，点结算时再强制拦一下。</p>
+    <div class="intercept-layers">
+      <div class="layer-card">
+        <span class="layer-label">Layer 1</span>
+        <h3>顶部 inline 提示</h3>
+        <p>进入购物车即展示，不阻断浏览，温和引导。</p>
+        <ul>
+          <li><span class="tag tag-g">A 类</span>　正常履约 → 无提示</li>
+          <li><span class="tag tag-o">B 类</span>　「未保存，无法配送」→ [保存] [切换]</li>
+          <li><span class="tag tag-r">C 类</span> 有参考 → 「未保存，无法配送」→ [保存]</li>
+          <li><span class="tag tag-r">C 类</span> 无参考 → 「请添加收货地址」→ [添加]</li>
+        </ul>
+      </div>
+      <div class="layer-card">
+        <span class="layer-label">Layer 2</span>
+        <h3>点击「结算」拦截</h3>
+        <p>非 A 类场景，弹窗阻断，引导用户完成收货地址设置后方可进入结算页。</p>
+        <ul>
+          <li><strong style="color:var(--blue-600)">设计理念</strong>：渐进式披露</li>
+          <li>Layer 1 是<strong>轻唤醒</strong>，用户可选择忽略</li>
+          <li>Layer 2 是<strong>硬拦截</strong>，确保 100% 履约准确</li>
+          <li>两层组合，既不过度打扰，又保障底线</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 10: SUMMARY ==================== -->
+<div class="slide slide-summary" data-idx="9">
+  <div class="slide-inner" style="text-align:center">
+    <p class="slide-kicker">Summary</p>
+    <h2 class="slide-title" style="font-size:clamp(1.8rem, 3.5vw, 2.8rem)">总结一下</h2>
+    <div class="summary-points">
+      <div class="summary-chip">
+        <strong>🏠 只认收货地址</strong>
+        下单只能用收货地址，其他地址只是参考。
+      </div>
+      <div class="summary-chip">
+        <strong>🔍 用户看到的 = 实际用的</strong>
+        不会偷偷切换地址，页面间保持一致。
+      </div>
+      <div class="summary-chip">
+        <strong>🛡️ 两层提醒</strong>
+        购物车先轻提示，结算时再强制确认。
+      </div>
+      <div class="summary-chip">
+        <strong>📐 8 个场景全覆盖</strong>
+        所有地址组合都想到了，分 3 类统一处理。
+      </div>
+    </div>
+    <p class="cover-meta" style="margin-top:40px">感谢评审 · 期待反馈</p>
+  </div>
+</div>
+
+</div><!-- /.deck -->
+
+<!-- CONTROLS -->
+<div class="page-indicator" id="pageInd"><span class="current">1</span> / 10</div>
+<div class="controls">
+  <button id="btnPrev" disabled>‹</button>
+  <button id="btnNext">›</button>
+</div>
+<div class="progress"><div class="progress-bar" id="progressBar" style="width:10%"></div></div>
+
+<script>
+(function () {
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let cur = 0;
+
+  function go(idx) {
+    if (idx < 0 || idx >= total || idx === cur) return;
+    const goingBack = idx < cur;
+    const oldSlide = slides[cur];
+    const newSlide = slides[idx];
+
+    // 1. Remove old slide's active
+    oldSlide.classList.remove('active');
+    if (goingBack) {
+      // old exits to right (default state)
+      oldSlide.classList.remove('prev');
+    } else {
+      // old exits to left
+      oldSlide.classList.add('prev');
+    }
+
+    // 2. Position new slide instantly (no transition) then animate in
+    if (goingBack) {
+      // new slide should come from left: set prev instantly, then activate
+      newSlide.style.transition = 'none';
+      newSlide.classList.remove('active');
+      newSlide.classList.add('prev'); // translateX(-40px), opacity 0
+      // Force reflow so the instant position takes effect
+      void newSlide.offsetWidth;
+      newSlide.style.transition = '';
+    }
+
+    // 3. Activate new slide
+    newSlide.classList.remove('prev');
+    newSlide.classList.add('active');
+
+    // 4. Mark all slides before new as prev
+    cur = idx;
+    slides.forEach((s, i) => {
+      if (i === cur) return;
+      if (i < cur) { s.classList.add('prev'); s.classList.remove('active'); }
+      else { s.classList.remove('prev', 'active'); }
+    });
+
+    document.getElementById('btnPrev').disabled = cur === 0;
+    document.getElementById('btnNext').disabled = cur === total - 1;
+    document.getElementById('progressBar').style.width = ((cur + 1) / total * 100) + '%';
+    document.getElementById('pageInd').innerHTML = `<span class="current">${cur + 1}</span> / ${total}`;
+  }
+
+  document.getElementById('btnPrev').onclick = () => go(cur - 1);
+  document.getElementById('btnNext').onclick = () => go(cur + 1);
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(cur - 1); }
+  });
+})();
+</script>
+</body>
+</html>

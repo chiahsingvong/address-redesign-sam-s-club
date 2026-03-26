@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>山姆 APP · 地址改版设计全览</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== TOKENS — Sam's Club white-blue palette ===== */
+:root {
+  --sams-blue: oklch(45% 0.18 250);
+  --sams-blue-light: oklch(55% 0.15 250);
+  --sams-blue-pale: oklch(95% 0.025 250);
+  --sams-blue-wash: oklch(97.5% 0.012 250);
+
+  --bg-page: oklch(99% 0.003 250);
+  --bg-surface: oklch(97% 0.008 250);
+  --bg-raised: oklch(100% 0 0);
+
+  --text-primary: oklch(22% 0.015 250);
+  --text-secondary: oklch(42% 0.02 250);
+  --text-tertiary: oklch(58% 0.015 250);
+
+  --border-light: oklch(90% 0.012 250);
+  --border-mid: oklch(84% 0.02 250);
+
+  --accent-success: oklch(52% 0.14 160);
+  --accent-success-bg: oklch(95% 0.03 160);
+  --accent-warn: oklch(62% 0.16 70);
+  --accent-warn-bg: oklch(95% 0.03 70);
+  --accent-danger: oklch(55% 0.18 25);
+  --accent-danger-bg: oklch(95% 0.03 25);
+  --accent-info: oklch(52% 0.12 250);
+  --accent-info-bg: oklch(95% 0.025 250);
+
+  --font-display: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, sans-serif;
+  --font-body: 'Noto Sans SC', 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  --sp-1: 6px; --sp-2: 12px; --sp-3: 18px; --sp-4: 24px;
+  --sp-5: 36px; --sp-6: 48px; --sp-8: 72px;
+  --r-sm: 4px; --r-md: 8px; --r-lg: 14px;
+
+  --nav-h: 52px;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-h) + 32px);
+}
+body {
+  font-family: var(--font-body);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.65;
+  font-weight: 400;
+}
+
+/* ===== PAGE HEADER ===== */
+.page-header {
+  padding: var(--sp-8) clamp(var(--sp-4), 6vw, 120px) var(--sp-5);
+  background: linear-gradient(168deg, var(--sams-blue) 0%, oklch(50% 0.2 260) 100%);
+  color: oklch(98% 0.005 250);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.page-header .header-left { flex: 1; }
+.page-header .header-logo {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.page-header .tagline {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: var(--sp-1);
+}
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+/* ===== STICKY NAV ===== */
+.sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border-light);
+  padding: 0 clamp(var(--sp-4), 6vw, 120px);
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  box-shadow: 0 1px 3px oklch(0% 0 0 / 0.04);
+}
+.sticky-nav::-webkit-scrollbar { display: none; }
+.sticky-nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 100px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease-out;
+  flex-shrink: 0;
+}
+.sticky-nav a:hover {
+  color: var(--sams-blue);
+  background: var(--sams-blue-pale);
+}
+.sticky-nav a.active {
+  color: var(--bg-raised);
+  background: var(--sams-blue);
+  border-color: var(--sams-blue);
+  font-weight: 600;
+}
+.sticky-nav .nav-spacer { flex: 1; min-width: 20px; }
+.sticky-nav .ppt-link {
+  margin-left: auto;
+  background: linear-gradient(135deg, var(--sams-blue) 0%, oklch(50% 0.18 260) 100%);
+  color: var(--bg-raised);
+  border-color: var(--sams-blue);
+  font-weight: 600;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.sticky-nav .ppt-link:hover {
+  background: linear-gradient(135deg, oklch(40% 0.18 250) 0%, var(--sams-blue) 100%);
+  color: var(--bg-raised);
+}
+
+/* ===== CONTENT WRAP ===== */
+.content {
+  padding: 0 clamp(var(--sp-4), 6vw, 120px);
+  max-width: 1320px;
+}
+
+/* ===== SECTION ===== */
+.section {
+  padding: var(--sp-6) 0;
+}
+.section + .section {
+  border-top: 1px solid var(--border-light);
+}
+.section-label {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sams-blue-light);
+  margin-bottom: var(--sp-1);
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  margin-bottom: var(--sp-2);
+}
+.section-desc {
+  font-size: 0.84rem;
+  color: var(--text-tertiary);
+  max-width: 580px;
+  margin-bottom: var(--sp-5);
+  line-height: 1.7;
+}
+
+/* ===== PRINCIPLE LIST ===== */
+.principle-list {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4) var(--sp-5);
+  counter-reset: principle;
+  box-shadow: 0 1px 4px oklch(0% 0 0 / 0.03);
+}
+.principle-list li {
+  list-style: none;
+  position: relative;
+  padding-left: 38px;
+  margin-bottom: var(--sp-3);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+.principle-list li:last-child { margin-bottom: 0; }
+.principle-list li::before {
+  counter-increment: principle;
+  content: counter(principle);
+  position: absolute;
+  left: 0; top: 3px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--sams-blue-pale);
+  color: var(--sams-blue);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.principle-list li strong { color: var(--text-primary); font-weight: 600; }
+.principle-list li .hl { color: var(--sams-blue); font-weight: 600; }
+
+/* ===== TYPE GRID ===== */
+.type-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr 0.9fr;
+  gap: var(--sp-2);
+}
+@media (max-width: 900px) { .type-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 540px) { .type-grid { grid-template-columns: 1fr; } }
+.type-item {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-md);
+  padding: var(--sp-3) var(--sp-4);
+  display: flex; flex-direction: column; gap: var(--sp-2);
+  transition: box-shadow 0.2s;
+}
+.type-item:hover {
+  box-shadow: 0 2px 8px oklch(0% 0 0 / 0.06);
+}
+.type-name {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.type-meta { display: flex; flex-direction: column; gap: 5px; }
+.type-meta-row {
+  display: flex; align-items: center; gap: var(--sp-2);
+  font-size: 0.78rem;
+}
+.meta-label { color: var(--text-tertiary); min-width: 48px; }
+.meta-value { color: var(--text-secondary); }
+.dot-indicator { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.dot-green { background: var(--accent-success); }
+.dot-red { background: var(--accent-danger); }
+
+/* ===== PRIORITY FLOW ===== */
+.priority-flow {
+  display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+  padding: var(--sp-3) 0;
+}
+.priority-chip {
+  font-family: var(--font-display);
+  font-size: 0.82rem; font-weight: 600;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-sm);
+  white-space: nowrap;
+}
+.priority-chip.active {
+  background: var(--sams-blue-pale);
+  border: 1px solid oklch(85% 0.04 250);
+  color: var(--sams-blue);
+}
+.priority-chip.dimmed {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  color: var(--text-tertiary);
+  opacity: 0.6;
+}
+.priority-sep { color: var(--text-tertiary); font-size: 0.9rem; }
+.priority-note {
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+  margin-top: var(--sp-1);
+}
+
+/* ===== TABLE ===== */
+.table-wrap {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  margin-bottom: var(--sp-4);
+  box-shadow: 0 1px 4px oklch(0% 0 0 / 0.03);
+}
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.82rem; table-layout: fixed;
+}
+th {
+  background: var(--sams-blue-wash);
+  color: var(--sams-blue);
+  font-weight: 600;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border-light);
+}
+td {
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid oklch(94% 0.008 250);
+  vertical-align: top;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+tr:last-child td { border-bottom: none; }
+tbody tr { transition: background 0.12s; }
+tbody tr:hover { background: oklch(98% 0.006 250); }
+
+td.num {
+  text-align: center; vertical-align: middle;
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 0.95rem;
+  color: var(--sams-blue); width: 36px;
+}
+td.cond { text-align: center; vertical-align: middle; font-weight: 500; }
+td.sub-cond { color: var(--text-tertiary); font-size: 0.78rem; vertical-align: middle; }
+
+/* ===== TAGS ===== */
+.tag {
+  display: inline-block;
+  padding: 2px 8px; border-radius: var(--r-sm);
+  font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.02em; vertical-align: middle;
+}
+.tag-ok   { background: var(--accent-success-bg); color: var(--accent-success); }
+.tag-warn { background: var(--accent-warn-bg);    color: var(--accent-warn); }
+.tag-err  { background: var(--accent-danger-bg);  color: var(--accent-danger); }
+
+.prompt-text { color: var(--accent-warn); font-size: 0.78rem; }
+.action-text { color: var(--sams-blue-light); font-size: 0.78rem; }
+
+/* ===== SUB HEADING ===== */
+.sub-heading {
+  font-family: var(--font-display);
+  font-size: 0.88rem; font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: var(--sp-2);
+  margin-top: var(--sp-4);
+  display: flex; align-items: center; gap: var(--sp-2);
+}
+.sub-heading:first-child { margin-top: 0; }
+
+/* ===== CATEGORY CARDS ===== */
+.cat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+}
+@media (max-width: 780px) { .cat-row { grid-template-columns: 1fr; } }
+.cat-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.cat-card:hover { box-shadow: 0 3px 10px oklch(0% 0 0 / 0.06); }
+.cat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.cat-card.cat-a::before { background: var(--accent-success); }
+.cat-card.cat-b::before { background: var(--accent-warn); }
+.cat-card.cat-c::before { background: var(--accent-danger); }
+.cat-title {
+  font-family: var(--font-display);
+  font-size: 0.92rem; font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--sp-2);
+}
+.cat-meta {
+  font-size: 0.78rem; color: var(--text-secondary);
+  margin-bottom: var(--sp-1); line-height: 1.65;
+}
+.cat-meta strong { color: var(--text-tertiary); font-weight: 500; }
+.scene-pills { display: flex; gap: var(--sp-1); flex-wrap: wrap; margin-top: var(--sp-2); }
+.scene-pill {
+  font-family: var(--font-display);
+  font-size: 0.72rem; font-weight: 700;
+  padding: 2px 10px; border-radius: 100px;
+  background: var(--sams-blue-pale);
+  border: 1px solid oklch(88% 0.025 250);
+  color: var(--sams-blue);
+}
+
+/* ===== INTERCEPT ===== */
+.layer-badge {
+  font-family: var(--font-display);
+  font-size: 0.68rem; font-weight: 700;
+  padding: 3px 12px; border-radius: 100px;
+  background: var(--sams-blue-pale);
+  border: 1px solid oklch(85% 0.035 250);
+  color: var(--sams-blue);
+  letter-spacing: 0.04em;
+}
+.block-callout {
+  background: var(--sams-blue-wash);
+  border: 1px solid oklch(88% 0.03 250);
+  border-left: 3px solid var(--sams-blue);
+  border-radius: var(--r-md);
+  padding: var(--sp-3) var(--sp-4);
+  font-size: 0.84rem;
+  color: var(--sams-blue);
+  margin-top: var(--sp-3);
+}
+
+/* ===== FOOTER ===== */
+.page-footer {
+  margin: 0;
+  padding: var(--sp-5) clamp(var(--sp-4), 6vw, 120px);
+  border-top: 1px solid var(--border-light);
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  background: var(--bg-surface);
+}
+
+/* ===== ANIMATION ===== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.section { animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.section:nth-child(1) { animation-delay: 0.04s; }
+.section:nth-child(2) { animation-delay: 0.08s; }
+.section:nth-child(3) { animation-delay: 0.12s; }
+.section:nth-child(4) { animation-delay: 0.16s; }
+.section:nth-child(5) { animation-delay: 0.20s; }
+.section:nth-child(6) { animation-delay: 0.24s; }
+.section:nth-child(7) { animation-delay: 0.28s; }
+</style>
+</head>
+<body>
+
+<!-- ============================== HEADER ============================== -->
+<header class="page-header">
+  <div class="header-left">
+    <p class="tagline">Sam's Club · Address Redesign</p>
+    <h1>地址改版设计全览</h1>
+  </div>
+  <!-- Sam's Club logo (PNG) -->
+  <img class="header-logo" src="Sams_Club.svg.png" alt="Sam's Club Logo">
+</header>
+
+<!-- ============================== STICKY NAV ============================== -->
+<nav class="sticky-nav" id="stickyNav">
+  <a href="#principles" data-section="principles">设计原则</a>
+  <a href="#types" data-section="types">地址类型</a>
+  <a href="#priority" data-section="priority">展示优先级</a>
+  <a href="#matrix-1" data-section="matrix-1">场景矩阵 · 无搜索</a>
+  <a href="#matrix-2" data-section="matrix-2">场景矩阵 · 有搜索</a>
+  <a href="#classify" data-section="classify">场景归类</a>
+  <a href="#intercept" data-section="intercept">购物车拦截</a>
+  <span class="nav-spacer"></span>
+  <a href="address_presentation.html" class="ppt-link" target="_blank">▶ 演示 PPT</a>
+</nav>
+
+<div class="content">
+
+<!-- ============================== 01 ============================== -->
+<section class="section" id="principles">
+  <p class="section-label">01</p>
+  <h2 class="section-title">核心设计原则</h2>
+  <ol class="principle-list">
+    <li><strong>收货地址是唯一可履约地址。</strong>定位 / 搜索 / 缺省地址仅用于确定仓、库存与时效。</li>
+    <li><strong>展示地址 = 用户最近有效的地址</strong>，不做隐式跳转。</li>
+    <li><strong>购物车双层引导：</strong>轻提示（inline 文案 + 按钮）+ 结算拦截，确保进入结算前拥有收货地址。</li>
+    <li><strong>缺省地址（福田山姆店）<span class="hl">前端永不展示</span></strong>，后端兜底。</li>
+    <li><strong>商详页：有收货地址时不提示转化；<span class="hl">无收货地址但有搜索/定位地址时引导添加为收货地址</span></strong>；完全无地址时提示新增。</li>
+  </ol>
+</section>
+
+<!-- ============================== 02 ============================== -->
+<section class="section" id="types">
+  <p class="section-label">02</p>
+  <h2 class="section-title">地址类型</h2>
+  <div class="type-grid">
+    <div class="type-item">
+      <span class="type-name">收货地址</span>
+      <div class="type-meta">
+        <div class="type-meta-row"><span class="meta-label">来源</span><span class="meta-value">用户手动添加</span></div>
+        <div class="type-meta-row"><span class="meta-label">履约</span><span class="dot-indicator dot-green"></span><span class="meta-value">可履约</span></div>
+        <div class="type-meta-row"><span class="meta-label">持久性</span><span class="meta-value">永久</span></div>
+      </div>
+    </div>
+    <div class="type-item">
+      <span class="type-name">搜索地址</span>
+      <div class="type-meta">
+        <div class="type-meta-row"><span class="meta-label">来源</span><span class="meta-value">首页搜索选择</span></div>
+        <div class="type-meta-row"><span class="meta-label">履约</span><span class="dot-indicator dot-red"></span><span class="meta-value">不可履约</span></div>
+        <div class="type-meta-row"><span class="meta-label">持久性</span><span class="meta-value">会话级，杀掉 APP 后清空</span></div>
+      </div>
+    </div>
+    <div class="type-item">
+      <span class="type-name">定位地址</span>
+      <div class="type-meta">
+        <div class="type-meta-row"><span class="meta-label">来源</span><span class="meta-value">LBS 自动获取</span></div>
+        <div class="type-meta-row"><span class="meta-label">履约</span><span class="dot-indicator dot-red"></span><span class="meta-value">不可履约</span></div>
+        <div class="type-meta-row"><span class="meta-label">持久性</span><span class="meta-value">实时，杀掉 APP 后清空</span></div>
+      </div>
+    </div>
+    <div class="type-item">
+      <span class="type-name">缺省地址</span>
+      <div class="type-meta">
+        <div class="type-meta-row"><span class="meta-label">来源</span><span class="meta-value">系统默认（福田山姆店）</span></div>
+        <div class="type-meta-row"><span class="meta-label">履约</span><span class="dot-indicator dot-red"></span><span class="meta-value">不可履约</span></div>
+        <div class="type-meta-row"><span class="meta-label">持久性</span><span class="meta-value">兜底，前端不展示</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 03 ============================== -->
+<section class="section" id="priority">
+  <p class="section-label">03</p>
+  <h2 class="section-title">展示地址优先级</h2>
+  <div class="priority-flow">
+    <span class="priority-chip active">搜索地址</span>
+    <span class="priority-sep">›</span>
+    <span class="priority-chip active">收货地址</span>
+    <span class="priority-sep">›</span>
+    <span class="priority-chip active">定位地址</span>
+    <span class="priority-sep">›</span>
+    <span class="priority-chip dimmed">缺省地址（不展示）</span>
+  </div>
+  <p class="priority-note">* 只要地址库有收货地址，始终选中收货地址。定位偏差大时首页提示「当前定位与你的收货地址较远」。</p>
+</section>
+
+<!-- ============================== 04 ============================== -->
+<section class="section" id="matrix-1">
+  <p class="section-label">04</p>
+  <h2 class="section-title">场景矩阵 · 无搜索地址</h2>
+  <p class="section-desc">无搜索地址时，只要有收货地址就始终展示收货地址，定位地址仅后台判仓用。</p>
+  <div class="table-wrap">
+  <table>
+    <colgroup>
+      <col style="width:36px"><col style="width:65px"><col style="width:80px">
+      <col><col><col>
+    </colgroup>
+    <thead><tr><th>#</th><th>定位</th><th>收货地址</th><th>首页</th><th>商详</th><th>购物车</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td><span class="tag tag-ok">可履约</span><br>显示收货地址<br><span class="prompt-text">定位偏差大时提示「当前定位与你的收货地址较远」</span></td>
+        <td><span class="tag tag-ok">可履约</span><br>显示收货地址</td>
+        <td><span class="tag tag-ok">可履约</span><br>显示收货地址</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td>显示定位地址<br><span class="prompt-text">💬 提示新增</span></td>
+        <td>显示定位地址<br><span class="prompt-text">💬 当前地址未保存，添加为收货地址</span><br><span class="action-text">[添加为收货地址]</span></td>
+        <td><span class="tag tag-err">不可履约</span><br>显示定位地址<br><span class="prompt-text">💬 当前地址未保存，无法配送</span><br><span class="action-text">[保存为收货地址]</span></td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td><span class="tag tag-ok">可履约</span><br>显示收货地址</td>
+        <td><span class="tag tag-ok">可履约</span><br>显示收货地址</td>
+        <td><span class="tag tag-ok">可履约</span><br>显示收货地址</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td><span class="tag tag-err">无地址</span><br>提示「新增地址」</td>
+        <td><span class="tag tag-err">无地址</span><br>提示「新增地址」</td>
+        <td><span class="tag tag-err">不可履约</span><br>引导「新增收货地址」<br><span class="prompt-text">💬 请添加收货地址以便配送</span><br><span class="action-text">[添加]</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============================== 05 ============================== -->
+<section class="section" id="matrix-2">
+  <p class="section-label">05</p>
+  <h2 class="section-title">场景矩阵 · 有搜索地址</h2>
+  <p class="section-desc">用户在首页主动搜索选择地址后，该地址在本次会话内生效，优先级高于收货地址和定位地址。杀掉 APP 重启后，搜索和定位地址均清空，恢复展示地址库中的收货地址。</p>
+  <div class="table-wrap">
+  <table>
+    <colgroup>
+      <col style="width:36px"><col style="width:65px"><col style="width:80px">
+      <col><col><col>
+    </colgroup>
+    <thead><tr><th>#</th><th>定位</th><th>收货地址</th><th>首页</th><th>商详</th><th>购物车</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="num">5</td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td>显示搜索地址</td>
+        <td>显示搜索地址</td>
+        <td>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，无法配送</span><br><span class="action-text">[保存为收货地址] [切换已有地址]</span></td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td>显示搜索地址</td>
+        <td>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，添加为收货地址</span><br><span class="action-text">[添加为收货地址]</span></td>
+        <td><span class="tag tag-err">不可履约</span><br>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，无法配送</span><br><span class="action-text">[保存为收货地址]</span></td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td>显示搜索地址</td>
+        <td>显示搜索地址</td>
+        <td>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，无法配送</span><br><span class="action-text">[保存为收货地址] [切换已有地址]</span></td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td>显示搜索地址</td>
+        <td>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，添加为收货地址</span><br><span class="action-text">[添加为收货地址]</span></td>
+        <td><span class="tag tag-err">不可履约</span><br>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，无法配送</span><br><span class="action-text">[保存为收货地址]</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============================== 06 ============================== -->
+<section class="section" id="classify">
+  <p class="section-label">06</p>
+  <h2 class="section-title">场景归类</h2>
+  <div class="cat-row">
+    <div class="cat-card cat-a">
+      <div class="cat-title">A · 正常履约</div>
+      <div class="cat-meta"><strong>核心状态　</strong>展示的就是收货地址</div>
+      <div class="cat-meta"><strong>购物车行为　</strong>无额外提示，直接结算</div>
+      <div class="scene-pills"><span class="scene-pill">#1</span><span class="scene-pill">#3</span></div>
+    </div>
+    <div class="cat-card cat-b">
+      <div class="cat-title">B · 有地址未激活</div>
+      <div class="cat-meta"><strong>核心状态　</strong>展示搜索地址，但用户有收货地址</div>
+      <div class="cat-meta"><strong>购物车行为　</strong>提示保存或切换；结算时拦截</div>
+      <div class="scene-pills"><span class="scene-pill">#5</span><span class="scene-pill">#7</span></div>
+    </div>
+    <div class="cat-card cat-c">
+      <div class="cat-title">C · 无收货地址</div>
+      <div class="cat-meta"><strong>核心状态　</strong>用户没有收货地址</div>
+      <div class="cat-meta"><strong>购物车行为　</strong>提示保存；结算时拦截</div>
+      <div class="scene-pills"><span class="scene-pill">#2</span><span class="scene-pill">#4</span><span class="scene-pill">#6</span><span class="scene-pill">#8</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 07 ============================== -->
+<section class="section" id="intercept">
+  <p class="section-label">07</p>
+  <h2 class="section-title">购物车双层拦截细节</h2>
+
+  <div style="margin-bottom: var(--sp-5);">
+    <p class="sub-heading"><span class="layer-badge">Layer 1</span>顶部 inline 提示 · 进入购物车即展示</p>
+    <div class="table-wrap">
+    <table>
+      <colgroup><col style="width:150px"><col><col style="width:260px"></colgroup>
+      <thead><tr><th>类别</th><th>提示文案</th><th>操作按钮</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="tag tag-ok">A 类</span> 正常履约</td>
+          <td style="color:var(--text-tertiary)">无提示</td>
+          <td style="color:var(--text-tertiary)">—</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-warn">B 类</span> 有地址未激活</td>
+          <td><span class="prompt-text">「当前地址未保存，无法配送」</span></td>
+          <td><span class="action-text">[保存为收货地址] [切换已有地址]</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-err">C 类</span> 有参考地址</td>
+          <td><span class="prompt-text">「当前地址未保存，无法配送」</span></td>
+          <td><span class="action-text">[保存为收货地址]</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-err">C 类</span> 无参考地址</td>
+          <td><span class="prompt-text">「请添加收货地址以便配送」</span></td>
+          <td><span class="action-text">[添加]</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <p class="sub-heading"><span class="layer-badge">Layer 2</span>点击「结算」拦截</p>
+  <div class="block-callout">
+    非 A 类场景 → 弹窗阻断，引导用户完成收货地址设置后方可进入结算页。
+  </div>
+</section>
+
+</div><!-- /.content -->
+
+<footer class="page-footer">
+  山姆 APP 地址改版设计文档 · 场景全景矩阵（终版）
+</footer>
+
+<!-- ============================== JS: Scroll Spy + Smooth Nav ============================== -->
+<script>
+(function () {
+  const nav = document.getElementById('stickyNav');
+  const links = nav.querySelectorAll('a[data-section]');
+  const sectionEls = [];
+
+  links.forEach(link => {
+    const id = link.getAttribute('data-section');
+    const el = document.getElementById(id);
+    if (el) sectionEls.push({ id, el, link });
+  });
+
+  let isClicking = false;
+  let clickTimer = null;
+
+  function setActive(id) {
+    links.forEach(a => a.classList.remove('active'));
+    const target = nav.querySelector(`a[data-section="${id}"]`);
+    if (target) {
+      target.classList.add('active');
+      const navRect = nav.getBoundingClientRect();
+      const tabRect = target.getBoundingClientRect();
+      if (tabRect.left < navRect.left || tabRect.right > navRect.right) {
+        target.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      }
+    }
+  }
+
+  // Click handler: immediately set active, pause scroll spy
+  links.forEach(link => {
+    link.addEventListener('click', () => {
+      isClicking = true;
+      clearTimeout(clickTimer);
+      setActive(link.getAttribute('data-section'));
+      // Resume scroll spy after scroll animation finishes
+      clickTimer = setTimeout(() => { isClicking = false; }, 800);
+    });
+  });
+
+  // Scroll spy: find the topmost visible section
+  function onScroll() {
+    if (isClicking) return;
+    const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 52;
+    const offset = navH + 60;
+    let current = sectionEls[0]?.id;
+    for (const s of sectionEls) {
+      if (s.el.getBoundingClientRect().top <= offset) {
+        current = s.id;
+      }
+    }
+    setActive(current);
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  // Set first tab active on load
+  onScroll();
+})();
+</script>
+
+</body>
+</html>
