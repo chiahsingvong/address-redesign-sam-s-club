@@ -507,26 +507,30 @@ body {
 <div class="slide" data-idx="5">
   <div class="slide-inner">
     <p class="slide-kicker">05 · 场景矩阵</p>
-    <h2 class="slide-title">无搜索地址 · 4 个场景</h2>
-    <p class="slide-subtitle">只要有收货地址就始终展示收货地址，定位地址仅后台判仓用。</p>
+    <h2 class="slide-title">地址库 / 定位逻辑 · 5 个场景</h2>
+    <p class="slide-subtitle">只要有收货地址就始终选中收货地址。偏差 > 1km 时首页提示。</p>
     <table class="matrix-table">
-      <thead><tr><th>#</th><th>定位</th><th>收货</th><th>首页</th><th>商详</th><th>购物车</th></tr></thead>
+      <thead><tr><th>#</th><th>定位</th><th>收货</th><th>条件</th><th>首页</th><th>商详</th><th>购物车</th></tr></thead>
       <tbody>
         <tr>
-          <td class="num">1</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-g">✓</span></td>
-          <td><span class="tag tag-g">可履约</span> 收货地址<br><span class="prompt">偏差大时提示「定位较远」</span></td><td>收货地址</td><td>收货地址</td>
+          <td class="num">1</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-g">✓</span></td><td style="text-align:center;color:var(--gray-500)">< 1km</td>
+          <td>收货地址</td><td>收货地址</td><td>收货地址，可直接结算</td>
         </tr>
         <tr>
-          <td class="num">2</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-r">✗</span></td>
-          <td>定位地址 + 提示新增</td><td>定位地址<br><span class="prompt">💬 添加为收货地址</span><br><span class="action">[添加为收货地址]</span></td><td><span class="tag tag-r">不可履约</span><br><span class="prompt">💬 未保存</span><br><span class="action">[保存]</span></td>
+          <td class="num">2</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-g">✓</span></td><td style="text-align:center;color:var(--gray-500)">> 1km</td>
+          <td>收货地址<br><span class="prompt">💬 定位较远</span></td><td>收货地址</td><td>收货地址，可直接结算</td>
         </tr>
         <tr>
-          <td class="num">3</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-g">✓</span></td>
-          <td><span class="tag tag-g">可履约</span> 收货地址</td><td>收货地址</td><td>收货地址</td>
+          <td class="num">3</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-r">✗</span></td><td style="text-align:center;color:var(--gray-500)">—</td>
+          <td>定位地址 + 提示新增</td><td>定位地址（明确）<br>引导添加为收货地址</td><td>定位地址 + 提示添加<br>结算：弹窗新增-选择</td>
         </tr>
         <tr>
-          <td class="num">4</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-r">✗</span></td>
-          <td><span class="tag tag-r">无地址</span> 新增</td><td>提示新增</td><td><span class="tag tag-r">不可履约</span><br><span class="action">[添加]</span></td>
+          <td class="num">4</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-g">✓</span></td><td style="text-align:center;color:var(--gray-500)">—</td>
+          <td>收货地址</td><td>收货地址</td><td>收货地址，可直接结算</td>
+        </tr>
+        <tr>
+          <td class="num">5</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-r">✗</span></td><td style="text-align:center;color:var(--gray-500)">—</td>
+          <td>不展示兜底，引导新增</td><td>提示新增</td><td>引导新增<br>结算：弹窗新增-选择</td>
         </tr>
       </tbody>
     </table>
@@ -537,26 +541,26 @@ body {
 <div class="slide" data-idx="6">
   <div class="slide-inner">
     <p class="slide-kicker">05 · 场景矩阵（续）</p>
-    <h2 class="slide-title">有搜索地址 · 4 个场景</h2>
-    <p class="slide-subtitle">用户主动搜索选址后，搜索地址在本次会话内优先级最高。杀掉 APP 重启后清空，恢复为地址库地址。</p>
+    <h2 class="slide-title">搜索地址逻辑 · 4 个场景</h2>
+    <p class="slide-subtitle">搜索地址在本次会话内优先级最高。杀掉 APP 重启后清空，恢复为地址库地址。</p>
     <table class="matrix-table">
       <thead><tr><th>#</th><th>定位</th><th>收货</th><th>首页</th><th>商详</th><th>购物车</th></tr></thead>
       <tbody>
         <tr>
-          <td class="num">5</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-g">✓</span></td>
-          <td>搜索地址</td><td>搜索地址</td><td>搜索地址<br><span class="prompt">💬 未保存，无法配送</span><br><span class="action">[保存] [切换]</span></td>
+          <td class="num">6</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-g">✓</span></td>
+          <td>搜索地址</td><td>搜索地址</td><td>搜索地址<br><span class="prompt">提示添加为常用（常驻）</span><br><span class="action">结算：弹窗选择地址</span></td>
         </tr>
         <tr>
-          <td class="num">6</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-r">✗</span></td>
-          <td>搜索地址</td><td>搜索地址<br><span class="prompt">💬 添加为收货地址</span><br><span class="action">[添加为收货地址]</span></td><td><span class="tag tag-r">不可履约</span><br><span class="prompt">💬 未保存</span><br><span class="action">[保存]</span></td>
+          <td class="num">7</td><td class="cond"><span class="tag tag-g">✓</span></td><td class="cond"><span class="tag tag-r">✗</span></td>
+          <td>搜索地址</td><td>搜索地址<br>引导添加为收货地址</td><td>搜索地址<br><span class="prompt">提示添加为常用（常驻）</span><br><span class="action">结算：弹窗新增-选择</span></td>
         </tr>
         <tr>
-          <td class="num">7</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-g">✓</span></td>
-          <td>搜索地址</td><td>搜索地址</td><td>搜索地址<br><span class="prompt">💬 未保存，无法配送</span><br><span class="action">[保存] [切换]</span></td>
+          <td class="num">8</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-g">✓</span></td>
+          <td>搜索地址</td><td>搜索地址</td><td>搜索地址<br><span class="prompt">提示添加为常用（常驻）</span><br><span class="action">结算：弹窗选择地址</span></td>
         </tr>
         <tr>
-          <td class="num">8</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-r">✗</span></td>
-          <td>搜索地址</td><td>搜索地址<br><span class="prompt">💬 添加为收货地址</span><br><span class="action">[添加为收货地址]</span></td><td><span class="tag tag-r">不可履约</span><br><span class="prompt">💬 未保存</span><br><span class="action">[保存]</span></td>
+          <td class="num">9</td><td class="cond"><span class="tag tag-r">✗</span></td><td class="cond"><span class="tag tag-r">✗</span></td>
+          <td>搜索地址</td><td>搜索地址<br>引导添加为收货地址</td><td>搜索地址<br><span class="prompt">提示添加为常用（常驻）</span><br><span class="action">结算：弹窗新增-选择</span></td>
         </tr>
       </tbody>
     </table>
@@ -574,19 +578,19 @@ body {
         <h3>A · 正常履约</h3>
         <p><strong>核心状态</strong>　展示的就是收货地址</p>
         <p><strong>购物车行为</strong>　无额外提示，直接结算</p>
-        <div class="cat-pills"><span class="cat-pill">#1</span><span class="cat-pill">#3</span></div>
+        <div class="cat-pills"><span class="cat-pill">#1</span><span class="cat-pill">#2</span><span class="cat-pill">#4</span></div>
       </div>
       <div class="cat-card cat-b">
-        <h3>B · 有地址未激活</h3>
-        <p><strong>核心状态</strong>　展示搜索地址，但有收货地址</p>
-        <p><strong>购物车行为</strong>　提示保存或切换；结算时拦截</p>
-        <div class="cat-pills"><span class="cat-pill">#5</span><span class="cat-pill">#7</span></div>
+        <h3>B · 搜索地址优先</h3>
+        <p><strong>核心状态</strong>　展示搜索地址，用户有收货地址</p>
+        <p><strong>购物车行为</strong>　提示添加为常用（常驻）；点击结算→弹窗选择地址</p>
+        <div class="cat-pills"><span class="cat-pill">#6</span><span class="cat-pill">#8</span></div>
       </div>
       <div class="cat-card cat-c">
         <h3>C · 无收货地址</h3>
         <p><strong>核心状态</strong>　用户没有收货地址</p>
-        <p><strong>购物车行为</strong>　提示保存；结算时拦截</p>
-        <div class="cat-pills"><span class="cat-pill">#2</span><span class="cat-pill">#4</span><span class="cat-pill">#6</span><span class="cat-pill">#8</span></div>
+        <p><strong>购物车行为</strong>　引导新增/添加；点击结算→弹窗新增-选择地址</p>
+        <div class="cat-pills"><span class="cat-pill">#3</span><span class="cat-pill">#5</span><span class="cat-pill">#7</span><span class="cat-pill">#9</span></div>
       </div>
     </div>
   </div>
@@ -596,29 +600,27 @@ body {
 <div class="slide" data-idx="8">
   <div class="slide-inner">
     <p class="slide-kicker">07 · 购物车拦截</p>
-    <h2 class="slide-title">购物车怎么提醒用户？</h2>
-    <p class="slide-subtitle">两层提示：进购物车时先轻轻提醒，点结算时再强制拦一下。</p>
+    <h2 class="slide-title">购物车怎么拦截？</h2>
+    <p class="slide-subtitle">根据场景类别，购物车展示不同提示，点击结算时弹窗引导。</p>
     <div class="intercept-layers">
       <div class="layer-card">
-        <span class="layer-label">Layer 1</span>
-        <h3>顶部 inline 提示</h3>
-        <p>进入购物车即展示，不阻断浏览，温和引导。</p>
+        <span class="layer-label">A 类</span>
+        <h3>可直接结算</h3>
+        <p>显示收货地址，无拦截。</p>
         <ul>
-          <li><span class="tag tag-g">A 类</span>　正常履约 → 无提示</li>
-          <li><span class="tag tag-o">B 类</span>　「未保存，无法配送」→ [保存] [切换]</li>
-          <li><span class="tag tag-r">C 类</span> 有参考 → 「未保存，无法配送」→ [保存]</li>
-          <li><span class="tag tag-r">C 类</span> 无参考 → 「请添加收货地址」→ [添加]</li>
+          <li>场景 #1, #2, #4</li>
+          <li>用户有收货地址且直接展示</li>
+          <li>点击结算 → <strong>直接进入结算页</strong></li>
         </ul>
       </div>
       <div class="layer-card">
-        <span class="layer-label">Layer 2</span>
-        <h3>点击「结算」拦截</h3>
-        <p>非 A 类场景，弹窗阻断，引导用户完成收货地址设置后方可进入结算页。</p>
+        <span class="layer-label">B / C 类</span>
+        <h3>弹窗引导</h3>
+        <p>搜索/定位地址时，点击结算触发弹窗。</p>
         <ul>
-          <li><strong style="color:var(--blue-600)">设计理念</strong>：渐进式披露</li>
-          <li>Layer 1 是<strong>轻唤醒</strong>，用户可选择忽略</li>
-          <li>Layer 2 是<strong>硬拦截</strong>，确保 100% 履约准确</li>
-          <li>两层组合，既不过度打扰，又保障底线</li>
+          <li><span class="tag tag-o">B 类</span> #6, #8：常驻提示「添加为常用」<br>结算 → 弹窗选择地址</li>
+          <li><span class="tag tag-r">C 类</span> #3, #7, #9：提示添加为收货地址<br>结算 → 弹窗新增-选择地址</li>
+          <li><span class="tag tag-r">C 类</span> #5：引导新增地址<br>结算 → 弹窗新增-选择地址</li>
         </ul>
       </div>
     </div>
@@ -640,11 +642,11 @@ body {
         不会偷偷切换地址，页面间保持一致。
       </div>
       <div class="summary-chip">
-        <strong>🛡️ 两层提醒</strong>
-        购物车先轻提示，结算时再强制确认。
+        <strong>🛡️ 结算拦截</strong>
+        非 A 类场景点击结算时弹窗引导，确保有收货地址。
       </div>
       <div class="summary-chip">
-        <strong>📐 8 个场景全覆盖</strong>
+        <strong>📐 9 个场景全覆盖</strong>
         所有地址组合都想到了，分 3 类统一处理。
       </div>
     </div>

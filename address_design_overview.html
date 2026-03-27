@@ -548,53 +548,66 @@ td.sub-cond { color: var(--text-tertiary); font-size: 0.78rem; vertical-align: m
     <span class="priority-sep">›</span>
     <span class="priority-chip dimmed">缺省地址（不展示）</span>
   </div>
-  <p class="priority-note">* 只要地址库有收货地址，始终选中收货地址。定位偏差大时首页提示「当前定位与你的收货地址较远」。</p>
+  <p class="priority-note">* 只要地址库有收货地址，始终选中收货地址。定位偏差 > 1km 时首页提示「当前定位与你的收货地址较远」。</p>
 </section>
 
 <!-- ============================== 04 ============================== -->
 <section class="section" id="matrix-1">
   <p class="section-label">04</p>
-  <h2 class="section-title">场景矩阵 · 无搜索地址</h2>
-  <p class="section-desc">无搜索地址时，只要有收货地址就始终展示收货地址，定位地址仅后台判仓用。</p>
+  <h2 class="section-title">场景矩阵 · 地址库 / 定位地址逻辑</h2>
+  <p class="section-desc">无搜索地址时，只要有收货地址就始终选中收货地址。定位仅后台判仓，偏差 > 1km 时首页提示。</p>
   <div class="table-wrap">
   <table>
     <colgroup>
       <col style="width:36px"><col style="width:65px"><col style="width:80px">
-      <col><col><col>
+      <col style="width:80px"><col><col><col>
     </colgroup>
-    <thead><tr><th>#</th><th>定位</th><th>收货地址</th><th>首页</th><th>商详</th><th>购物车</th></tr></thead>
+    <thead><tr><th>#</th><th>定位</th><th>收货地址</th><th>条件</th><th>首页</th><th>商详</th><th>购物车</th></tr></thead>
     <tbody>
       <tr>
         <td class="num">1</td>
         <td class="cond"><span class="tag tag-ok">✓</span></td>
         <td class="cond"><span class="tag tag-ok">✓</span></td>
-        <td><span class="tag tag-ok">可履约</span><br>显示收货地址<br><span class="prompt-text">定位偏差大时提示「当前定位与你的收货地址较远」</span></td>
-        <td><span class="tag tag-ok">可履约</span><br>显示收货地址</td>
-        <td><span class="tag tag-ok">可履约</span><br>显示收货地址</td>
+        <td class="sub-cond">误差 < 1km</td>
+        <td>显示收货地址</td>
+        <td>显示收货地址</td>
+        <td><span class="tag tag-ok">可直接结算</span><br>显示收货地址</td>
       </tr>
       <tr>
         <td class="num">2</td>
         <td class="cond"><span class="tag tag-ok">✓</span></td>
-        <td class="cond"><span class="tag tag-err">✗</span></td>
-        <td>显示定位地址<br><span class="prompt-text">💬 提示新增</span></td>
-        <td>显示定位地址<br><span class="prompt-text">💬 当前地址未保存，添加为收货地址</span><br><span class="action-text">[添加为收货地址]</span></td>
-        <td><span class="tag tag-err">不可履约</span><br>显示定位地址<br><span class="prompt-text">💬 当前地址未保存，无法配送</span><br><span class="action-text">[保存为收货地址]</span></td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td class="sub-cond">误差 > 1km</td>
+        <td>使用默认地址（收货地址）<br><span class="prompt-text">💬 当前定位与你的收货地址较远</span></td>
+        <td>使用默认地址（收货地址）</td>
+        <td><span class="tag tag-ok">可直接结算</span><br>使用默认地址（收货地址）</td>
       </tr>
       <tr>
         <td class="num">3</td>
-        <td class="cond"><span class="tag tag-err">✗</span></td>
         <td class="cond"><span class="tag tag-ok">✓</span></td>
-        <td><span class="tag tag-ok">可履约</span><br>显示收货地址</td>
-        <td><span class="tag tag-ok">可履约</span><br>显示收货地址</td>
-        <td><span class="tag tag-ok">可履约</span><br>显示收货地址</td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td class="sub-cond">—</td>
+        <td>显示定位地址<br><span class="prompt-text">💬 提示新增地址</span></td>
+        <td>显示定位地址（明确）<br><span class="prompt-text">💬 引导添加为收货地址</span></td>
+        <td>显示定位地址（明确）<br><span class="prompt-text">💬 提示将定位地址添加为收货地址</span><br><span class="action-text">点击结算：弹窗新增-选择地址</span></td>
       </tr>
       <tr>
         <td class="num">4</td>
         <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td class="sub-cond">—</td>
+        <td>显示收货地址</td>
+        <td>显示收货地址</td>
+        <td><span class="tag tag-ok">可直接结算</span><br>显示收货地址</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
         <td class="cond"><span class="tag tag-err">✗</span></td>
-        <td><span class="tag tag-err">无地址</span><br>提示「新增地址」</td>
-        <td><span class="tag tag-err">无地址</span><br>提示「新增地址」</td>
-        <td><span class="tag tag-err">不可履约</span><br>引导「新增收货地址」<br><span class="prompt-text">💬 请添加收货地址以便配送</span><br><span class="action-text">[添加]</span></td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td class="sub-cond">—</td>
+        <td>不展示兜底，只引导新增<br><span class="prompt-text">💬 提示新增地址</span></td>
+        <td>不展示兜底，只引导新增<br><span class="prompt-text">💬 提示新增地址</span></td>
+        <td>不展示兜底，只引导新增<br><span class="prompt-text">💬 提示新增地址</span><br><span class="action-text">点击结算：弹窗新增-选择地址</span></td>
       </tr>
     </tbody>
   </table>
@@ -604,8 +617,8 @@ td.sub-cond { color: var(--text-tertiary); font-size: 0.78rem; vertical-align: m
 <!-- ============================== 05 ============================== -->
 <section class="section" id="matrix-2">
   <p class="section-label">05</p>
-  <h2 class="section-title">场景矩阵 · 有搜索地址</h2>
-  <p class="section-desc">用户在首页主动搜索选择地址后，该地址在本次会话内生效，优先级高于收货地址和定位地址。杀掉 APP 重启后，搜索和定位地址均清空，恢复展示地址库中的收货地址。</p>
+  <h2 class="section-title">场景矩阵 · 搜索地址逻辑</h2>
+  <p class="section-desc">用户在首页主动搜索选择地址后，该地址在本次会话内生效，优先级高于收货地址和定位地址。杀掉 APP 重启后清空，恢复展示地址库中的收货地址。</p>
   <div class="table-wrap">
   <table>
     <colgroup>
@@ -615,36 +628,36 @@ td.sub-cond { color: var(--text-tertiary); font-size: 0.78rem; vertical-align: m
     <thead><tr><th>#</th><th>定位</th><th>收货地址</th><th>首页</th><th>商详</th><th>购物车</th></tr></thead>
     <tbody>
       <tr>
-        <td class="num">5</td>
-        <td class="cond"><span class="tag tag-ok">✓</span></td>
-        <td class="cond"><span class="tag tag-ok">✓</span></td>
-        <td>显示搜索地址</td>
-        <td>显示搜索地址</td>
-        <td>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，无法配送</span><br><span class="action-text">[保存为收货地址] [切换已有地址]</span></td>
-      </tr>
-      <tr>
         <td class="num">6</td>
         <td class="cond"><span class="tag tag-ok">✓</span></td>
-        <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
         <td>显示搜索地址</td>
-        <td>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，添加为收货地址</span><br><span class="action-text">[添加为收货地址]</span></td>
-        <td><span class="tag tag-err">不可履约</span><br>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，无法配送</span><br><span class="action-text">[保存为收货地址]</span></td>
+        <td>显示搜索地址</td>
+        <td>显示搜索地址<br><span class="prompt-text">💬 提示添加为常用（常驻）</span><br><span class="action-text">点击结算：弹窗选择地址</span></td>
       </tr>
       <tr>
         <td class="num">7</td>
-        <td class="cond"><span class="tag tag-err">✗</span></td>
         <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
         <td>显示搜索地址</td>
-        <td>显示搜索地址</td>
-        <td>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，无法配送</span><br><span class="action-text">[保存为收货地址] [切换已有地址]</span></td>
+        <td>显示搜索地址<br><span class="prompt-text">💬 引导添加为收货地址</span></td>
+        <td>显示搜索地址<br><span class="prompt-text">💬 提示添加为常用（常驻）</span><br><span class="action-text">点击结算：弹窗新增-选择地址</span></td>
       </tr>
       <tr>
         <td class="num">8</td>
         <td class="cond"><span class="tag tag-err">✗</span></td>
+        <td class="cond"><span class="tag tag-ok">✓</span></td>
+        <td>显示搜索地址</td>
+        <td>显示搜索地址</td>
+        <td>显示搜索地址<br><span class="prompt-text">💬 提示添加为常用（常驻）</span><br><span class="action-text">点击结算：弹窗选择地址</span></td>
+      </tr>
+      <tr>
+        <td class="num">9</td>
+        <td class="cond"><span class="tag tag-err">✗</span></td>
         <td class="cond"><span class="tag tag-err">✗</span></td>
         <td>显示搜索地址</td>
-        <td>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，添加为收货地址</span><br><span class="action-text">[添加为收货地址]</span></td>
-        <td><span class="tag tag-err">不可履约</span><br>显示搜索地址<br><span class="prompt-text">💬 当前地址未保存，无法配送</span><br><span class="action-text">[保存为收货地址]</span></td>
+        <td>显示搜索地址<br><span class="prompt-text">💬 引导添加为收货地址</span></td>
+        <td>显示搜索地址<br><span class="prompt-text">💬 提示添加为常用（常驻）</span><br><span class="action-text">点击结算：弹窗新增-选择地址</span></td>
       </tr>
     </tbody>
   </table>
@@ -658,21 +671,21 @@ td.sub-cond { color: var(--text-tertiary); font-size: 0.78rem; vertical-align: m
   <div class="cat-row">
     <div class="cat-card cat-a">
       <div class="cat-title">A · 正常履约</div>
-      <div class="cat-meta"><strong>核心状态　</strong>展示的就是收货地址</div>
-      <div class="cat-meta"><strong>购物车行为　</strong>无额外提示，直接结算</div>
-      <div class="scene-pills"><span class="scene-pill">#1</span><span class="scene-pill">#3</span></div>
+      <div class="cat-meta"><strong>核心状态　</strong>有收货地址且直接展示</div>
+      <div class="cat-meta"><strong>购物车行为　</strong>可直接结算</div>
+      <div class="scene-pills"><span class="scene-pill">#1</span><span class="scene-pill">#2</span><span class="scene-pill">#4</span></div>
     </div>
     <div class="cat-card cat-b">
-      <div class="cat-title">B · 有地址未激活</div>
-      <div class="cat-meta"><strong>核心状态　</strong>展示搜索地址，但用户有收货地址</div>
-      <div class="cat-meta"><strong>购物车行为　</strong>提示保存或切换；结算时拦截</div>
-      <div class="scene-pills"><span class="scene-pill">#5</span><span class="scene-pill">#7</span></div>
+      <div class="cat-title">B · 搜索地址优先</div>
+      <div class="cat-meta"><strong>核心状态　</strong>展示搜索地址，用户有收货地址</div>
+      <div class="cat-meta"><strong>购物车行为　</strong>提示添加为常用（常驻）；点击结算→弹窗选择地址</div>
+      <div class="scene-pills"><span class="scene-pill">#6</span><span class="scene-pill">#8</span></div>
     </div>
     <div class="cat-card cat-c">
       <div class="cat-title">C · 无收货地址</div>
       <div class="cat-meta"><strong>核心状态　</strong>用户没有收货地址</div>
-      <div class="cat-meta"><strong>购物车行为　</strong>提示保存；结算时拦截</div>
-      <div class="scene-pills"><span class="scene-pill">#2</span><span class="scene-pill">#4</span><span class="scene-pill">#6</span><span class="scene-pill">#8</span></div>
+      <div class="cat-meta"><strong>购物车行为　</strong>引导新增/添加；点击结算→弹窗新增-选择地址</div>
+      <div class="scene-pills"><span class="scene-pill">#3</span><span class="scene-pill">#5</span><span class="scene-pill">#7</span><span class="scene-pill">#9</span></div>
     </div>
   </div>
 </section>
@@ -680,43 +693,35 @@ td.sub-cond { color: var(--text-tertiary); font-size: 0.78rem; vertical-align: m
 <!-- ============================== 07 ============================== -->
 <section class="section" id="intercept">
   <p class="section-label">07</p>
-  <h2 class="section-title">购物车双层拦截细节</h2>
+  <h2 class="section-title">购物车结算拦截</h2>
 
-  <div style="margin-bottom: var(--sp-5);">
-    <p class="sub-heading"><span class="layer-badge">Layer 1</span>顶部 inline 提示 · 进入购物车即展示</p>
-    <div class="table-wrap">
-    <table>
-      <colgroup><col style="width:150px"><col><col style="width:260px"></colgroup>
-      <thead><tr><th>类别</th><th>提示文案</th><th>操作按钮</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><span class="tag tag-ok">A 类</span> 正常履约</td>
-          <td style="color:var(--text-tertiary)">无提示</td>
-          <td style="color:var(--text-tertiary)">—</td>
-        </tr>
-        <tr>
-          <td><span class="tag tag-warn">B 类</span> 有地址未激活</td>
-          <td><span class="prompt-text">「当前地址未保存，无法配送」</span></td>
-          <td><span class="action-text">[保存为收货地址] [切换已有地址]</span></td>
-        </tr>
-        <tr>
-          <td><span class="tag tag-err">C 类</span> 有参考地址</td>
-          <td><span class="prompt-text">「当前地址未保存，无法配送」</span></td>
-          <td><span class="action-text">[保存为收货地址]</span></td>
-        </tr>
-        <tr>
-          <td><span class="tag tag-err">C 类</span> 无参考地址</td>
-          <td><span class="prompt-text">「请添加收货地址以便配送」</span></td>
-          <td><span class="action-text">[添加]</span></td>
-        </tr>
-      </tbody>
-    </table>
-    </div>
-  </div>
-
-  <p class="sub-heading"><span class="layer-badge">Layer 2</span>点击「结算」拦截</p>
-  <div class="block-callout">
-    非 A 类场景 → 弹窗阻断，引导用户完成收货地址设置后方可进入结算页。
+  <div class="table-wrap">
+  <table>
+    <colgroup><col style="width:200px"><col><col style="width:200px"></colgroup>
+    <thead><tr><th>类别</th><th>购物车展示</th><th>点击结算</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="tag tag-ok">A 类</span> #1, #2, #4</td>
+        <td>显示收货地址</td>
+        <td><span class="tag tag-ok">直接进入结算页</span></td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-warn">B 类</span> #6, #8</td>
+        <td>显示搜索地址<br><span class="prompt-text">常驻提示「添加为常用」</span></td>
+        <td><span class="action-text">弹窗选择地址</span></td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-err">C 类</span> #3, #7, #9</td>
+        <td>显示定位/搜索地址<br><span class="prompt-text">提示添加为收货地址</span></td>
+        <td><span class="action-text">弹窗新增-选择地址</span></td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-err">C 类</span> #5</td>
+        <td>不展示兜底<br><span class="prompt-text">引导新增地址</span></td>
+        <td><span class="action-text">弹窗新增-选择地址</span></td>
+      </tr>
+    </tbody>
+  </table>
   </div>
 </section>
 
