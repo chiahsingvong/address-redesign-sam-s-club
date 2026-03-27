@@ -488,7 +488,7 @@ td.sub-cond { color: var(--text-tertiary); font-size: 0.78rem; vertical-align: m
   <h2 class="section-title">核心设计原则</h2>
   <ol class="principle-list">
     <li><strong>收货地址是唯一可履约地址。</strong>定位 / 搜索 / 缺省地址仅用于确定仓、库存与时效。</li>
-    <li><strong>展示地址 = 用户最近有效的地址</strong>，不做隐式跳转。</li>
+    <li><strong>地址切换全局同步</strong>，切换地址后所有页面同步更新，不存在页面间地址不一致。</li>
     <li><strong>购物车双层引导：</strong>轻提示（inline 文案 + 按钮）+ 结算拦截，确保进入结算前拥有收货地址。</li>
     <li><strong>缺省地址（福田山姆店）<span class="hl">前端永不展示</span></strong>，后端兜底。</li>
     <li><strong>商详页：有收货地址时不提示转化；<span class="hl">无收货地址但有搜索/定位地址时引导添加为收货地址</span></strong>；完全无地址时提示新增。</li>
